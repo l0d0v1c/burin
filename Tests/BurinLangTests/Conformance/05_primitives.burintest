@@ -1,0 +1,218 @@
+=== box volume, size and tags
+units mm
+part p = box(10, 20, 30)
+---
+ok
+volume p 6000
+size p 10 20 30
+min p -5 -10 0
+tags p back,bottom,front,left,right,top
+faces p 6
+genus p 0
+
+=== box centred
+units mm
+part p = box(10, 10, 10, origin: center)
+---
+min p -5 -5 -5
+
+=== box at the corner
+units mm
+part p = box(10, 10, 10, origin: corner)
+---
+min p 0 0 0
+
+=== box with named arguments
+units mm
+part p = box(x: 1, y: 2, z: 3)
+---
+volume p 6
+
+=== negative size is E301
+units mm
+part p = box(-1, 2, 3)
+---
+error E301
+
+=== missing size argument
+units mm
+part p = box(1, 2)
+---
+error E203
+message argument manquant
+
+=== unknown argument lists valid ones
+units mm
+part p = box(1, 2, 3, color: 1)
+---
+error E203
+message arguments valides
+
+=== too many positional arguments
+units mm
+part p = box(1, 2, 3, 4)
+---
+error E203
+
+=== duplicate argument
+units mm
+part p = box(1, 2, 3, x: 4)
+---
+error E203
+message en double
+
+=== bad origin symbol
+units mm
+part p = box(1, 2, 3, origin: all)
+---
+error E202
+
+=== cylinder by diameter
+units mm
+part c = cylinder(d: 10, h: 2)
+---
+volume c 156.7926949014802 1e-6
+tags c bottom,side,top
+genus c 0
+
+=== cylinder by radius equals by diameter
+units mm
+part c = cylinder(r: 5, h: 2)
+---
+volume c 156.7926949014802 1e-6
+
+=== cylinder with both d and r
+units mm
+part c = cylinder(d: 10, r: 5, h: 2)
+---
+error E203
+
+=== cylinder without diameter
+units mm
+part c = cylinder(h: 2)
+---
+error E203
+
+=== cylinder with explicit sides
+units mm
+part c = cylinder(d: 10, h: 2, sides: 6)
+---
+tris c 24
+
+=== sides must be an integer
+units mm
+part c = cylinder(d: 10, h: 2, sides: 6.5)
+---
+error E202
+
+=== cylinder diameter as a positional argument is refused
+units mm
+part c = cylinder(10, h: 2)
+---
+error E203
+
+=== cone frustum
+units mm
+part c = cone(d1: 20, d2: 10, h: 10)
+---
+ok
+tags c bottom,side,top
+size c 20 20 10
+
+=== cone with an apex
+units mm
+part c = cone(d1: 20, d2: 0, h: 10)
+---
+ok
+tags c bottom,side
+
+=== inverted cone
+units mm
+part c = cone(d1: 0, d2: 20, h: 10)
+---
+ok
+tags c side,top
+
+=== degenerate cone
+units mm
+part c = cone(d1: 0, d2: 0, h: 10)
+---
+error E301
+
+=== sphere volume close to the ideal one
+units mm
+part s = sphere(d: 20)
+---
+volume s 4188.79 80
+tags s surface
+min s -10 -10 0
+
+=== sphere centred
+units mm
+part s = sphere(r: 10, origin: center)
+---
+min s -10 -10 -10
+
+=== torus is genus one
+units mm
+part t = torus(D: 40, d: 8)
+---
+genus t 1
+size t 48 48 8
+
+=== torus tube too large
+units mm
+part t = torus(D: 10, d: 12)
+---
+error E301
+
+=== tube
+units mm
+part t = tube(od: 20, id: 16, h: 5)
+---
+genus t 1
+tags t bottom,inner,outer,top
+
+=== tube with inner diameter too large
+units mm
+part t = tube(od: 20, id: 20, h: 5)
+---
+error E301
+
+=== hexagonal prism
+units mm
+part p = prism(sides: 6, d: 20, h: 2)
+---
+volume p 519.6152422706632 1e-6
+tags p bottom,side,top
+
+=== prism needs three sides
+units mm
+part p = prism(sides: 2, d: 20, h: 2)
+---
+error E301
+
+=== wedge
+units mm
+part w = wedge(10, 6, 4)
+---
+volume w 120
+tags w back,bottom,left,right,slope,top
+
+=== text is not available yet
+units mm
+part t = text("A", size: 5, depth: 1)
+---
+error E202
+message pas encore disponible
+
+=== import is not available yet
+part t = import("x.stl")
+---
+error E202
+
+=== extrude is not available yet
+units mm
+part t = extrude(1, 2)
+---
+error E202

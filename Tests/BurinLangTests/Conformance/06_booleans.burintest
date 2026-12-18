@@ -1,0 +1,129 @@
+=== union of overlapping boxes
+units mm
+part p = box(10, 10, 10) + box(10, 10, 10).move(x: 5)
+---
+ok
+volume p 1500
+components p 1
+
+=== union of disjoint solids warns W702
+units mm
+part p = box(10, 10, 10) + box(10, 10, 10).move(x: 50)
+---
+warning W702
+components p 2
+
+=== union of touching boxes is one piece
+units mm
+part p = box(10, 10, 10) + box(10, 10, 10).move(x: 10)
+---
+ok
+volume p 2000
+components p 1
+
+=== difference
+units mm
+part p = box(10, 10, 10) - box(10, 10, 10).move(x: 5)
+---
+ok
+volume p 500
+hastag p cut
+
+=== difference without effect warns W701
+units mm
+part p = box(10, 10, 10) - box(10, 10, 10).move(x: 20)
+---
+warning W701
+message à 10 mm
+
+=== intersection
+units mm
+part p = box(10, 10, 10) & box(10, 10, 10).move(x: 5)
+---
+volume p 500
+
+=== intersection without effect
+units mm
+part p = box(10, 10, 10) & box(20, 20, 20, origin: center)
+---
+warning W701
+
+=== union of a list does not warn
+units mm
+part p = union([for i in 0..<3: box(5, 5, 5).move(x: i * 10mm)])
+---
+ok
+components p 3
+
+=== union as a method on a list
+units mm
+part p = [box(5, 5, 5), box(5, 5, 5).move(z: 5)].union()
+---
+volume p 250
+
+=== difference with a list of tools
+units mm
+part p = difference(box(10, 10, 10), [box(2, 2, 20, origin: center), box(2, 2, 20, origin: center).move(x: 3)])
+---
+volume p 920
+genus p 2
+
+=== intersection of a list
+units mm
+part p = intersection([box(10, 10, 10), box(10, 10, 10).move(x: 5), box(10, 10, 10).move(y: 5)])
+---
+volume p 250
+
+=== tags of both operands survive a union
+units mm
+part p = box(10, 10, 10) + cylinder(d: 4, h: 20)
+---
+hastag p side
+hastag p top
+
+=== tool faces of a difference get the cut tag
+units mm
+part p = box(10, 10, 10) - cylinder(d: 4, h: 30, origin: center)
+---
+hastag p cut
+genus p 1
+
+=== difference of a solid with a moved copy of itself
+units mm
+let b = box(10, 10, 10)
+part p = b - b.move(x: 5)
+---
+volume p 500
+hastag p cut
+
+=== boolean of a number and a solid
+units mm
+part p = box(1, 1, 1) + 3
+---
+error E202
+
+=== ampersand on numbers
+let a = 1 & 2
+---
+error E202
+
+=== union with an assembly
+units mm
+assembly a {
+    part x = box(10, 10, 10)
+}
+part p = a + box(10, 10, 10).move(z: 10)
+---
+volume p 2000
+
+=== union of a list with a non solid
+units mm
+part p = union([box(1, 1, 1), 3])
+---
+error E202
+
+=== intersection of an empty list
+units mm
+part p = intersection([])
+---
+error E203

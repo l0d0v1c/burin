@@ -1,0 +1,191 @@
+=== faces by direction
+units mm
+let n = count(faces(+Z), in: box(10, 10, 10))
+---
+value n 1
+
+=== faces by tag
+units mm
+let n = count(faces("top"), in: box(10, 10, 10))
+---
+value n 1
+
+=== all faces
+units mm
+let n = count(faces(all), in: box(10, 10, 10))
+---
+value n 6
+
+=== all edges of a box
+units mm
+let n = count(edges(all), in: box(10, 10, 10))
+---
+value n 12
+
+=== edges along an axis
+units mm
+let n = count(edges(along: Z), in: box(10, 10, 10))
+let m = count(edges(along: X), in: box(10, 10, 10))
+---
+value n 4
+value m 4
+
+=== convex and concave edges of a box
+units mm
+let a = count(edges(convex), in: box(10, 10, 10))
+let b = count(edges(concave), in: box(10, 10, 10))
+---
+value a 12
+value b 0
+
+=== concave edge of an L shape
+units mm
+let l = box(20, 20, 2) + box(20, 2, 10).move(y: 9)
+let n = count(edges(concave), in: l)
+---
+value n 1
+
+=== edges of a face selection
+units mm
+let n = count(edges(of: faces(+Z)), in: box(10, 10, 10))
+---
+value n 4
+
+=== edges between two face selections
+units mm
+let n = count(edges(between: faces(+Z), faces(+X)), in: box(10, 10, 10))
+---
+value n 1
+
+=== sharp edges by dihedral angle
+units mm
+let a = count(edges(sharp: 100deg), in: box(10, 10, 10))
+let b = count(edges(sharp: 80deg), in: box(10, 10, 10))
+---
+value a 0
+value b 12
+
+=== union of selections
+units mm
+let n = count(faces(+Z) | faces(-Z), in: box(10, 10, 10))
+---
+value n 2
+
+=== intersection of selections
+units mm
+let n = count(faces(all) & faces("top"), in: box(10, 10, 10))
+---
+value n 1
+
+=== difference of selections
+units mm
+let n = count(faces(all) - faces("top"), in: box(10, 10, 10))
+---
+value n 5
+
+=== largest faces
+units mm
+let a = count(faces(all).largest(), in: box(10, 20, 30))
+let b = count(faces(all).largest(n: 2), in: box(10, 20, 30))
+---
+value a 1
+value b 2
+
+=== smallest edges
+units mm
+let n = count(edges(all).smallest(n: 4), in: box(10, 20, 30))
+---
+value n 4
+
+=== extreme faces
+units mm
+let n = count(faces(all).extreme(+Z), in: box(10, 20, 30))
+---
+value n 1
+
+=== nearest face
+units mm
+let n = count(faces(all).nearest((100, 0, 5)), in: box(10, 10, 10))
+---
+value n 1
+
+=== faces and edges do not combine
+units mm
+let s = faces(+Z) | edges(all)
+---
+error E202
+
+=== round needs an edge selection
+units mm
+part p = box(10, 10, 10).round(faces(+Z), r: 1)
+---
+error E202
+message edges(of:
+
+=== empty selection lists tags and orientations
+units mm
+part p = box(10, 10, 10).round(edges(concave), r: 1)
+---
+error E401
+message tags présents
+message orientations des faces planes
+
+=== curved faces are not selected by direction
+units mm
+let n = count(faces(+X, tol: 1deg), in: cylinder(d: 10, h: 2))
+let t = count(faces(+Z), in: cylinder(d: 10, h: 2))
+---
+value n 0
+value t 1
+
+=== tag of a named hole
+units mm
+let p = box(20, 20, 5).hole(d: 4, name: "alésage")
+let n = count(faces("alésage"), in: p)
+---
+value n 1
+
+=== faces with a bad argument
+units mm
+let s = faces(3)
+---
+error E202
+
+=== edges with two criteria
+units mm
+let s = edges(along: Z, sharp: 30deg)
+---
+error E203
+
+=== direction from components
+units mm
+let n = count(faces(dir(0, 0, 1)), in: box(10, 10, 10))
+---
+value n 1
+
+=== tag adds a tag to selected faces
+units mm
+part p = box(10, 10, 10).tag(faces(+X), "datum")
+---
+hastag p datum
+hastag p right
+
+=== tag needs faces
+units mm
+part p = box(10, 10, 10).tag(edges(all), "x")
+---
+error E202
+
+=== selection kept lazy until applied
+units mm
+let sel = faces(+Z)
+let a = count(sel, in: box(10, 10, 10))
+let b = count(sel, in: box(10, 10, 10).rotate(x: 180))
+---
+value a 1
+value b 1
+
+=== selection display
+let s = edges(along: Z)
+---
+value s edges(along: Z)

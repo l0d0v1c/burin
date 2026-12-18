@@ -1,0 +1,124 @@
+=== E101 position
+units mm
+let a = 1 +
+---
+error E101
+
+=== E102 for an unknown member of a tuple
+units mm
+let a = (1mm, 2mm).z
+---
+error E102
+
+=== E103 for a function defined twice
+fn f() -> scalar { 1 }
+fn f() -> scalar { 2 }
+---
+error E103
+
+=== E201 help text
+units mm
+let a = 1mm + 1deg
+---
+error E201 2:9
+
+=== E202 for a wrong argument type
+units mm
+part p = box("a", 1, 1)
+---
+error E202
+
+=== E203 for an argument given twice
+units mm
+part p = cylinder(d: 1, d: 2, h: 1)
+---
+error E203
+
+=== E204 position points at the literal
+part p = box(1mm, 2, 3mm)
+---
+error E204 1:19
+
+=== E301 geometric impossibility
+units mm
+part p = sphere(d: 0)
+---
+error E301
+
+=== E401 empty tag selection
+units mm
+part p = box(10, 10, 10).chamfer(edges(of: faces("nope")), d: 1)
+---
+error E401
+
+=== E501 import refused
+use "/etc/passwd"
+---
+error E501
+
+=== E601 failing check
+check 1 > 2
+---
+error E601
+
+=== W601 failing warning check
+check warn 1 > 2
+---
+warning W601
+noerror
+
+=== W701 subtraction without effect
+units mm
+part p = box(10, 10, 10) - sphere(d: 2).move(z: 50)
+---
+warning W701
+
+=== W702 disjoint union
+units mm
+part p = box(1, 1, 1) + box(1, 1, 1).move(z: 5)
+---
+warning W702
+
+=== W704 interpenetration in an assembly
+units mm
+assembly a {
+    part x = cylinder(d: 10, h: 10)
+    part y = cylinder(d: 10, h: 10).move(z: 5)
+}
+---
+warning W704
+
+=== W705 coarse faceting
+units mm
+facets chord: 1, angle: 60deg
+part c = cylinder(d: 10, h: 2)
+---
+warning W705
+
+=== E801 list too long
+let a = [for i in 0..<200000: i]
+---
+error E801
+
+=== warnings do not fail
+units mm
+part p = box(1, 1, 1) + box(1, 1, 1).move(z: 5)
+---
+noerror
+parts 1
+
+=== several independent errors are all reported
+units mm
+part a = box(1, 2)
+part b = boxx(1, 1, 1)
+part c = box(1, 1, 1)
+---
+error E203
+error E102
+parts 1
+
+=== reserved symbol base cannot be a name
+let base = 1
+---
+error E101
+message valeur réservée

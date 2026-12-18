@@ -1,0 +1,305 @@
+=== list comprehension
+let a = [for i in 0..<3: i * 2]
+---
+value a [0, 2, 4]
+
+=== cartesian comprehension
+let a = [for i in 0..<2, j in 0..<2: i * 10 + j]
+---
+value a [0, 1, 10, 11]
+
+=== closed range
+let a = [for i in 1...3: i]
+---
+value a [1, 2, 3]
+
+=== generator depending on a previous one
+let a = [for i in 0..<3, j in 0..<i: j]
+---
+value a [0, 0, 1]
+
+=== empty range
+let a = [for i in 3..<3: i]
+---
+value a []
+
+=== if expression
+units mm
+let a = if 3 > 2 { 1mm } else { 2mm }
+---
+value a 1mm
+
+=== else if chain
+let n = 5
+let a = if n < 2 { "petit" } else if n < 10 { "moyen" } else { "grand" }
+---
+value a "moyen"
+
+=== if needs a boolean
+let a = if 1 { 1 } else { 2 }
+---
+error E202
+
+=== block with lets
+let a = {
+    let x = 2
+    let y = 3
+    x * y
+}
+---
+value a 6
+
+=== redefinition inside a block
+let a = {
+    let x = 1
+    let x = 2
+    x
+}
+---
+error E103
+
+=== list index
+let a = [10, 20, 30][1]
+---
+value a 20
+
+=== index out of range
+let a = [10, 20, 30][3]
+---
+error E202
+
+=== tuple fields
+units mm
+let p = (1mm, 2mm, 3mm)
+let y = p.y
+---
+value y 2mm
+
+=== tuple arithmetic
+units mm
+let a = (1mm, 2mm) + (3mm, 4mm)
+---
+value a (4mm, 6mm)
+
+=== tuple scaling
+units mm
+let a = (1mm, 2mm) * 3
+---
+value a (3mm, 6mm)
+
+=== boolean operators
+let a = true and not false
+---
+value a true
+
+=== or short-circuits
+let a = true or 1
+---
+value a true
+
+=== and needs booleans
+let a = 1 and true
+---
+error E202
+
+=== string concatenation
+let s = "ab" + "cd"
+---
+value s "abcd"
+
+=== string equality
+let s = "M4" == "M4"
+---
+value s true
+
+=== list concatenation
+let a = [1] + [2, 3]
+---
+value a [1, 2, 3]
+
+=== len
+let n = len([1, 2, 3])
+---
+value n 3
+
+=== iterating a number is E202
+let a = [for i in 5: i]
+---
+error E202
+
+=== iterating a length range is E201
+units mm
+let a = [for x in 0mm..<3mm: x]
+---
+error E201
+
+=== non-integer range bound
+let a = [for i in 0..<2.5: i]
+---
+error E202
+
+=== symbols compare
+let a = all == all
+---
+value a true
+
+=== unknown name suggests the closest
+let longueur = 3
+let b = longeur
+---
+error E102
+fix longueur
+
+=== unknown function suggests the closest
+units mm
+part p = boxx(1, 2, 3)
+---
+error E102
+fix box
+
+=== redefinition at top level
+let a = 1
+let a = 2
+---
+error E103
+
+=== builtin names are reserved
+let box = 1
+---
+error E103
+
+=== functions are hoisted
+units mm
+let a = double(3mm)
+fn double(x: length) -> length { x * 2 }
+---
+value a 6mm
+
+=== function default parameters
+units mm
+fn plate(w: length = 10, h: length = 2) -> solid { box(w, w, h) }
+part p = plate()
+---
+size p 10 10 2
+
+=== function named arguments
+units mm
+fn plate(w: length = 10, h: length = 2) -> solid { box(w, w, h) }
+part p = plate(h: 5)
+---
+size p 10 10 5
+
+=== function unknown argument
+units mm
+fn plate(w: length = 10) -> solid { box(w, w, 1) }
+part p = plate(width: 5)
+---
+error E203
+
+=== function missing argument
+units mm
+fn plate(w: length) -> solid { box(w, w, 1) }
+part p = plate()
+---
+error E203
+
+=== function return type coercion
+units mm
+fn f() -> length { 5 }
+let a = f()
+---
+value a 5mm
+
+=== function wrong return type
+units mm
+fn f() -> length { 5deg }
+let a = f()
+---
+error E201
+
+=== infinite recursion is stopped
+fn f(n: scalar) -> scalar { f(n) }
+let a = f(1)
+---
+error E801
+
+=== recursion
+fn fact(n: scalar) -> scalar { if n <= 1 { 1 } else { n * fact(n - 1) } }
+let a = fact(5)
+---
+value a 120
+
+=== method call syntax on user functions
+units mm
+fn double(x: length) -> length { x * 2 }
+let a = 3mm.double()
+---
+value a 6mm
+
+=== typed let mismatch
+units mm
+let a: angle = 3mm
+---
+error E201
+
+=== typed list
+units mm
+let a: list<length> = [1, 2]
+---
+value a [1mm, 2mm]
+
+=== dependent statements are skipped silently
+let a = boxx
+let b = a
+---
+only E102
+
+=== not on a number
+let a = not 1
+---
+error E202
+
+=== parentheses
+let a = (1 + 2) * 3
+---
+value a 9
+
+=== precedence of multiplication
+let a = 1 + 2 * 3
+---
+value a 7
+
+=== unary minus binds tighter than multiplication
+let a = -2 * 3
+---
+value a -6
+
+=== function value is not callable as variable
+let f = 3
+let a = f(2)
+---
+error E202
+
+=== calling a missing member
+units mm
+let b = bbox(box(1, 2, 3))
+let c = b.volume
+---
+error E102
+
+=== bbox fields
+units mm
+let s = bbox(box(10, 20, 30)).size
+let z = bbox(box(10, 20, 30)).max.z
+---
+value s (10mm, 20mm, 30mm)
+value z 30mm
+
+=== abs and floor
+let a = abs(-3)
+let b = floor(2.7)
+let c = ceil(2.1)
+---
+value a 3
+value b 2
+value c 3

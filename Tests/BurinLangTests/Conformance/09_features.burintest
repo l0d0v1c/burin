@@ -1,0 +1,171 @@
+=== reference example: bride
+units mm
+param épaisseur: length = 4 in 2...10 step 0.5 "Épaisseur de la bride"
+material acier { color: #8CA0B8, metal: 0.9, rough: 0.25 }
+part bride = box(40, 20, épaisseur)
+    .round(edges(along: Z), r: 2)
+    .hole(d: 10, from: +Z, depth: through, name: "alésage")
+    .hole(d: 5, from: +Z, depth: through,
+          at: [(-14, -5), (-14, 5), (14, -5), (14, 5)])
+    .paint(acier)
+check volume(bride) > 2cm3 else "bride trop légère"
+---
+ok
+genus bride 5
+volume bride 2559 1
+size bride 40 20 4
+checks 1 0
+hastag bride alésage
+hastag bride round
+color bride acier
+
+=== round of vertical edges
+units mm
+part p = box(40, 20, 4).round(edges(along: Z), r: 2)
+---
+ok
+volume p 3186.26 0.2
+hastag p round
+
+=== round too large
+units mm
+part p = box(10, 10, 2).round(edges(along: Z), r: 11)
+---
+error E301
+message trop grand
+
+=== round of a curved edge is refused
+units mm
+part p = cylinder(d: 10, h: 5).round(edges(of: faces(+Z)), r: 1)
+---
+error E301
+message faces planes
+
+=== chamfer of vertical edges
+units mm
+part p = box(40, 20, 4).chamfer(edges(along: Z), d: 2)
+---
+volume p 3168
+hastag p chamfer
+
+=== chamfer too large
+units mm
+part p = box(10, 10, 2).chamfer(edges(along: Z), d: 20)
+---
+error E301
+
+=== concave chamfer adds material
+units mm
+part p = (box(20, 20, 2) + box(20, 2, 10).move(y: 9)).chamfer(edges(concave), d: 2)
+---
+volume p 1160
+
+=== concave round adds material
+units mm
+part p = (box(20, 20, 2) + box(20, 2, 10).move(y: 9)).round(edges(concave), r: 2)
+---
+volume p 1137.2 0.2
+
+=== rounded cube with spherical corners
+units mm
+part p = box(20, 20, 20).round(edges(all), r: 2)
+---
+volume p 7804.7 40
+
+=== through hole
+units mm
+part p = box(20, 20, 5).hole(d: 4)
+---
+ok
+genus p 1
+hastag p hole
+
+=== blind hole
+units mm
+part p = box(20, 20, 10).hole(d: 4, depth: 5)
+---
+genus p 0
+volume p 3937.5 0.5
+
+=== hole from the side
+units mm
+part p = box(20, 20, 20).hole(d: 4, from: +X, at: [(0, 10)])
+---
+genus p 1
+
+=== hole from below
+units mm
+part p = box(20, 20, 20).hole(d: 4, from: -Z, depth: 5, at: [(5, 5)])
+---
+genus p 0
+
+=== hole that misses warns W701
+units mm
+part p = box(10, 10, 4).hole(d: 2, at: [(30, 0)])
+---
+warning W701
+message n'enlève aucune matière
+
+=== hole from an oblique direction
+units mm
+part p = box(10, 10, 4).hole(d: 2, from: dir(1, 1, 0))
+---
+error E301
+
+=== hole with a negative diameter
+units mm
+part p = box(10, 10, 4).hole(d: -2)
+---
+error E301
+
+=== several holes in one call
+units mm
+part p = box(40, 20, 4).hole(d: 3, at: [(-10, 0), (0, 0), (10, 0)])
+---
+genus p 3
+
+=== push a face outward
+units mm
+part p = box(10, 10, 10).push(faces(+Z), by: 5)
+---
+volume p 1500
+hastag p push
+
+=== push a face inward
+units mm
+part p = box(10, 10, 10).push(faces(+Z), by: -3)
+---
+volume p 700
+
+=== push a curved face
+units mm
+part p = cylinder(d: 10, h: 5).push(faces("side"), by: 1)
+---
+error E301
+
+=== équerre from the specification
+units mm
+fn équerre(l: length = 40, h: length = 30, t: length = 3) -> solid {
+    let semelle = box(l, 20, t)
+    let aile = box(l, t, h).align(y: max, to: semelle)
+    (semelle + aile)
+        .round(edges(concave), r: 4)
+        .hole(d: 4.5, from: +Z, depth: through, at: [(-l / 3, 0), (l / 3, 0)])
+}
+part e = équerre()
+---
+ok
+genus e 2
+size e 40 20 30
+
+=== grille example
+units mm
+param n: scalar = 4 in 2...8 step 1
+part plaque = box(n * 12mm + 8mm, 40, 3)
+    + [for i in 0..<n, j in 0..<3:
+          cylinder(d: 6, h: 8).move(x: (i - (n - 1) / 2) * 12mm, y: (j - 1) * 12mm, z: 3)]
+      .union()
+---
+ok
+size plaque 56 40 11
+components plaque 1

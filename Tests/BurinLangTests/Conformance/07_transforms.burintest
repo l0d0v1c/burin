@@ -1,0 +1,202 @@
+=== move with named components
+units mm
+part p = box(10, 10, 10).move(x: 5, y: -5, z: 2)
+---
+min p 0 -10 2
+
+=== move with a vector
+units mm
+part p = box(10, 10, 10).move((5, 0, 0))
+---
+min p 0 -5 0
+
+=== move with both forms
+units mm
+part p = box(10, 10, 10).move((5, 0, 0), x: 1)
+---
+error E203
+
+=== move with a vec2 is E202
+units mm
+part p = box(10, 10, 10).move((5, 0))
+---
+error E202
+
+=== rotate about the origin
+units mm
+part p = box(20, 10, 10).rotate(z: 90)
+---
+size p 10 20 10
+min p -5 -10 0
+
+=== rotate about the centre
+units mm
+part p = box(20, 10, 10).move(x: 100).rotate(z: 90, about: center)
+---
+min p 95 -10 0
+
+=== rotate about a point
+units mm
+part p = box(10, 10, 10).rotate(z: 180, about: (10, 0, 0))
+---
+min p 15 -5 0
+
+=== rotations apply X then Y then Z
+units mm
+part p = box(10, 20, 30).rotate(x: 90, y: 90)
+---
+size p 20 30 10
+
+=== rotate with turns
+units mm
+part p = box(20, 10, 10).rotate(z: 0.25turn)
+---
+size p 10 20 10
+
+=== uniform scale
+units mm
+part p = box(10, 10, 10).scale(2)
+---
+volume p 8000
+
+=== per-axis scale
+units mm
+part p = box(10, 10, 10).scale(x: 2, z: 0.5)
+---
+size p 20 10 5
+
+=== zero scale
+units mm
+part p = box(10, 10, 10).scale(0)
+---
+error E301
+
+=== mirror through YZ
+units mm
+part p = box(10, 10, 10).move(x: 10).mirror(YZ)
+---
+min p -15 -5 0
+volume p 1000
+
+=== mirror needs a plane
+units mm
+part p = box(10, 10, 10).mirror(X)
+---
+error E202
+
+=== symmetric copy
+units mm
+part p = box(10, 10, 10).move(x: 10).symmetric(YZ)
+---
+ok
+components p 2
+volume p 2000
+
+=== on centres and stacks
+units mm
+let socle = box(20, 20, 5)
+part p = box(10, 10, 10).move(x: 30).on(socle)
+---
+min p -5 -5 5
+
+=== on with a gap
+units mm
+part p = box(10, 10, 10).on(box(20, 20, 5), gap: 1)
+---
+min p -5 -5 6
+
+=== on without centring
+units mm
+part p = box(10, 10, 10).move(x: 50).on(box(20, 20, 5), center: false)
+---
+min p 45 -5 5
+
+=== align max to a reference
+units mm
+let semelle = box(40, 20, 3)
+part aile = box(40, 3, 30).align(y: max, to: semelle)
+---
+max aile 20 10 30
+
+=== align to a coordinate
+units mm
+part p = box(10, 10, 10).align(z: max, to: 0)
+---
+max p 5 5 0
+
+=== align to a vector
+units mm
+part p = box(10, 10, 10).align(x: min, y: min, to: (1, 2, 3))
+---
+min p 1 2 0
+
+=== align without axis
+units mm
+part p = box(10, 10, 10).align(to: 0)
+---
+error E203
+
+=== linear repeat
+units mm
+part p = box(10, 10, 10).repeat(3, step: (20, 0, 0))
+---
+ok
+components p 3
+volume p 3000
+size p 50 10 10
+
+=== circular repeat
+units mm
+part p = box(4, 4, 4).move(x: 20).repeat(4, around: Z)
+---
+components p 4
+size p 44 44 4
+
+=== partial circular repeat
+units mm
+part p = box(4, 4, 4).move(x: 20).repeat(3, around: Z, angle: 90deg)
+---
+components p 3
+max p 22 22 4
+
+=== repeat without step or axis
+units mm
+part p = box(10, 10, 10).repeat(3)
+---
+error E203
+
+=== repeat zero times
+units mm
+part p = box(10, 10, 10).repeat(0, step: (20, 0, 0))
+---
+error E301
+
+=== grid
+units mm
+part p = box(10, 10, 2).grid(2, 3, step: (20, 20))
+---
+components p 6
+size p 30 50 2
+
+=== split returns both halves
+units mm
+let halves = box(10, 10, 10).split(XY, at: 4)
+part low = halves[0]
+part high = halves[1]
+---
+size low 10 10 4
+size high 10 10 6
+
+=== paint with a colour
+units mm
+part p = box(1, 1, 1).paint(#C0392B)
+---
+color p #C0392B
+
+=== functional and method forms are equivalent
+units mm
+part a = move(box(1, 1, 1), x: 2)
+part b = box(1, 1, 1).move(x: 2)
+---
+min a 1.5 -0.5 0
+min b 1.5 -0.5 0

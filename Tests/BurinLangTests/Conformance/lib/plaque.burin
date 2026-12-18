@@ -1,0 +1,2 @@
+units mm
+fn plaque(h: length) -> solid { box(20, 20, h) }

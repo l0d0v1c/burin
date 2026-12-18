@@ -1,0 +1,166 @@
+=== line and block comments
+units mm
+// a comment
+/* block */ let a = 1
+---
+ok
+value a 1
+
+=== unexpected character
+let a = 1 $
+---
+error E101 1:11
+
+=== unterminated string
+let s = "abc
+---
+error E101
+
+=== unknown unit suffix
+let a = 3kg
+---
+error E101
+message suffixe d'unité inconnu
+
+=== longest match on unit suffix
+units mm
+let a = 1.5mm
+---
+value a 1.5mm
+
+=== inch suffix converts to document unit
+units mm
+let a = 2in
+---
+value a 50.8mm
+
+=== micrometre suffix
+units mm
+let a = 5µm + 5um
+---
+value a 0.01mm
+
+=== colour literal
+let c = #FF8800
+---
+value c #FF8800
+
+=== colour with alpha
+let c = #FF880080
+---
+value c #FF880080
+
+=== invalid colour
+let c = #FF88
+---
+error E101
+
+=== string escapes
+let s = "a\"b\\c"
+---
+value s "a"b\c"
+
+=== line starting with dot continues
+units mm
+part p = box(10, 10, 10)
+    .move(x: 5)
+---
+ok
+min p 0 -5 0
+
+=== line ending with operator continues
+let a = 1 +
+    2
+---
+value a 3
+
+=== line starting with operator continues
+let a = 1
+    + 2
+---
+value a 3
+
+=== newlines ignored inside parentheses
+let a = (1,
+         2)
+---
+value a (1, 2)
+
+=== newlines ignored inside brackets
+let a = [1,
+         2,
+         3]
+---
+value a [1, 2, 3]
+
+=== keyword cannot be a name
+let for = 1
+---
+error E101
+
+=== reserved symbol cannot be a name
+let all = 1
+---
+error E101
+
+=== missing let gives a fix
+a = 1
+---
+error E101
+fix let 
+
+=== expression is not a statement
+units mm
+box(1, 2, 3)
+---
+error E101
+
+=== unicode identifiers
+units mm
+let épaisseur = 4mm
+---
+value épaisseur 4mm
+
+=== exponent notation
+let a = 1e-3
+---
+value a 0.001
+
+=== exponent with unit
+units mm
+let a = 1e3mm
+---
+value a 1000mm
+
+=== trailing comma in list
+let a = [1, 2, 3,]
+---
+value a [1, 2, 3]
+
+=== unterminated block comment
+let a = 1 /* oops
+---
+error E101
+
+=== if requires else
+let a = if true { 1 }
+---
+error E101
+
+=== else on the next line
+let a = if false { 1 }
+    else { 2 }
+---
+value a 2
+
+=== chained comparison is a syntax error
+let a = 1 < 2 < 3
+---
+error E101
+
+=== parser recovers after an error
+let a = )
+let b = 2
+---
+error E101
+value b 2

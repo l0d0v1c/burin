@@ -1,0 +1,216 @@
+=== addition of compatible lengths
+units mm
+let a = 40mm + 2cm
+---
+value a 60mm
+
+=== length plus angle is E201
+units mm
+let a = 40mm + 30deg
+---
+error E201
+
+=== untyped literal adopts the dimension
+units mm
+let a = 10mm + 5
+---
+value a 15mm
+
+=== typed scalar never becomes a length
+units mm
+let i = len([1, 2])
+part p = box(i * 25, 10, 10)
+---
+error E201
+message multipliez par une unité
+
+=== scalar times length is a length
+units mm
+let i = len([1, 2])
+part p = box(i * 25mm, 10, 10)
+---
+ok
+size p 50 10 10
+
+=== length times length is an area
+units mm
+let a = 2mm * 3mm
+---
+value a 6mm2
+
+=== area times length is a volume
+units mm
+let v = 2mm * 3mm * 4mm
+---
+value v 24mm3
+
+=== length over length is a scalar
+units mm
+let r = 6mm / 3mm
+---
+value r 2
+
+=== typed length shown in document unit
+units cm
+let a: length = 2
+---
+value a 2cm
+
+=== metres scale geometry
+units m
+part p = box(1, 1, 1)
+---
+volume p 1e9 1e-3
+
+=== missing units is E204 for a length
+let a: length = 5
+---
+error E204
+fix units mm
+
+=== missing units in a primitive
+part p = box(1, 2, 3)
+---
+error E204
+
+=== explicit units work without units statement
+part p = box(1mm, 2mm, 3mm)
+---
+ok
+volume p 6
+
+=== untyped angle is in degrees
+units mm
+part p = box(20, 10, 10).rotate(z: 90)
+---
+size p 10 20 10
+
+=== radians
+let a = 0.5rad
+---
+value a 28.6479deg
+
+=== turns
+let a = 0.25turn
+---
+value a 90deg
+
+=== sine of an angle
+let s = sin(30deg)
+---
+value s 0.5
+
+=== sine of a length is E201
+units mm
+let s = sin(1mm)
+---
+error E201
+
+=== asin returns an angle
+let a = asin(1)
+---
+value a 90deg
+
+=== atan2 of lengths
+units mm
+let a = atan2(1mm, 1mm)
+---
+value a 45deg
+
+=== atan2 of mixed dimensions
+units mm
+let a = atan2(1mm, 1deg)
+---
+error E201
+
+=== square root of an area
+units mm
+let r = sqrt(16mm2)
+---
+value r 4mm
+
+=== square root of a length is E201
+units mm
+let r = sqrt(16mm)
+---
+error E201
+
+=== density in g/cm3
+let d = 7.85g/cm3
+---
+value d 7.85g/cm3
+
+=== density in kg/m3
+let d = 7850kg/m3
+---
+value d 7.85g/cm3
+
+=== litres
+units mm
+let v = 0.5L
+---
+value v 500000mm3
+
+=== comparison across units
+let c = 1cm > 5mm
+---
+value c true
+
+=== comparison of incompatible dimensions
+let c = 1cm > 5deg
+---
+error E201
+
+=== mass in grams
+units mm
+part p = box(10, 10, 10)
+let m = mass(p, density: 1g/cm3)
+---
+value m 1
+
+=== inches as document unit
+units in
+let a: length = 1
+---
+value a 1in
+
+=== feet
+units ft
+let a: length = 1
+---
+value a 1ft
+
+=== modulo
+let a = 7 % 3
+---
+value a 1
+
+=== division by zero
+let a = 1 / 0
+---
+error E301
+
+=== untyped times length
+units mm
+let a = 3 * 2mm
+---
+value a 6mm
+
+=== negative length
+units mm
+let a = -2mm
+---
+value a -2mm
+
+=== length minus untyped
+units mm
+let a = 2mm - 5
+---
+value a -3mm
+
+=== untyped density needs a unit
+units mm
+part p = box(10, 10, 10)
+let m = mass(p, density: 7.85)
+---
+error E201

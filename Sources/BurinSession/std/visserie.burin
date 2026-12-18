@@ -1,0 +1,15 @@
+// Standard library: fasteners.
+// Clearance hole diameters follow ISO 273, medium series.
+units mm
+
+fn clearance_hole(size: string) -> length {
+    if size == "M2" { 2.4 }
+    else if size == "M2.5" { 2.9 }
+    else if size == "M3" { 3.4 }
+    else if size == "M4" { 4.5 }
+    else if size == "M5" { 5.5 }
+    else if size == "M6" { 6.6 }
+    else if size == "M8" { 9 }
+    else if size == "M10" { 11 }
+    else { 13.5 }
+}

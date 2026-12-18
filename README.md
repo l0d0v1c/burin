@@ -60,7 +60,7 @@ Codes de sortie de la CLI (§9) : 0 succès, 1 erreur de langage ou de géométr
 - Mesures : `volume`, `area`, `mass`, `bbox`, `clearance`, `count`, `genus`.
 - Diagnostics texte et JSON avec corrections (`fixes`), atomicité par instruction (E3), limites (E801), déterminisme (E4), validation K2 de chaque pièce.
 - Exports GLB (hiérarchie, matériaux PBR, mètres, Y vers le haut), STL binaire, OBJ+MTL, USDZ.
-- Tests : 307 cas de conformité (`Tests/BurinLangTests/Conformance/*.burintest`), tests du noyau dont un fuzzing de 360 booléens à graine fixe, balayages paramétriques (S1), déterminisme, writers, USDZ et RealityKit.
+- Tests : 308 cas de conformité (`Tests/BurinLangTests/Conformance/*.burintest`), tests du noyau dont un fuzzing de 360 booléens à graine fixe, balayages paramétriques (S1), déterminisme, writers, USDZ et RealityKit.
 
 **Écarts assumés**
 

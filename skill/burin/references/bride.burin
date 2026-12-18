@@ -1,0 +1,14 @@
+units mm
+
+param épaisseur: length = 4 in 2...10 step 0.5 "Épaisseur de la bride"
+
+material acier { color: #8CA0B8, metal: 0.9, rough: 0.25 }
+
+part bride = box(40, 20, épaisseur)
+    .round(edges(along: Z), r: 2)
+    .hole(d: 10, from: +Z, depth: through, name: "alésage")
+    .hole(d: 5, from: +Z, depth: through,
+          at: [(-14, -5), (-14, 5), (14, -5), (14, 5)])
+    .paint(acier)
+
+check volume(bride) > 2cm3 else "bride trop légère"

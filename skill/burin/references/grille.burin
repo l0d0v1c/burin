@@ -1,0 +1,7 @@
+units mm
+param n: scalar = 4 in 2...8 step 1
+
+part plaque = box(n * 12mm + 8mm, 40, 3)
+    + [for i in 0..<n, j in 0..<3:
+          cylinder(d: 6, h: 8).move(x: (i - (n - 1) / 2) * 12mm, y: (j - 1) * 12mm, z: 3)]
+      .union()

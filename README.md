@@ -17,6 +17,38 @@ part bride = box(40, 20, épaisseur)
 check volume(bride) > 2cm3 else "bride trop légère"
 ```
 
+## Rendus
+
+Les quatre images sortent des exemples du dossier `examples/`, exportés en USDZ par `burin build`. Burin n'a pas encore de moteur de rendu (prévu au lot 3) : les images sont produites par un petit script SceneKit, `scripts/render.swift`.
+
+<p align="center">
+  <img src="docs/images/bride.jpg" width="49%" alt="Bride : plaque de 40 × 20 mm aux coins arrondis, un alésage central et quatre trous de fixation">
+  <img src="docs/images/grille.jpg" width="49%" alt="Grille : plaque portant douze plots cylindriques en trois rangées">
+</p>
+<p align="center">
+  <img src="docs/images/atelier.jpg" width="100%" alt="Scène d'atelier : poste de pesée au centre, établi, étagère, fûts, caisses et transpalette">
+</p>
+<p align="center">
+  <img src="docs/images/pesee.jpg" width="100%" alt="Gros plan sur le poste de pesée : plateau, palette chargée de cartons et terminal sur colonne">
+</p>
+
+- `examples/bride.burin` : la pièce de référence du cahier des charges (§5.2), 14 lignes.
+- `examples/grille.burin` : motifs par compréhension de liste (§5.18), avec la teinte par défaut du script de rendu.
+- `examples/atelier.burin` : 21 pièces en mètres, assemblages imbriqués, fonctions, matériaux et deux `check`. Évaluation en ≈ 185 ms.
+
+Pour reproduire :
+
+```sh
+burin build examples/atelier.burin -o tmp/atelier.usdz
+swiftc -O scripts/render.swift -o tmp/render
+tmp/render tmp/atelier.usdz atelier.png 0.75 0.75 1 1.35        # direction de vue (Y vers le haut), zoom
+tmp/render tmp/atelier.usdz pesee.png 1 0.7 1.1 4.2 -0.2 0.6 0  # + point visé, en mètres
+```
+
+## Écrire du Burin avec une IA
+
+`skill/burin/SKILL.md` décrit le langage tel qu'il est implémenté, avec la méthode de travail (écrire, `burin check`, corriger) et les pièges courants. Il se charge comme skill dans Claude ou se colle dans le prompt système d'un autre modèle.
+
 ## Construire et tester
 
 Prérequis : Swift 6 (testé avec Swift 6.4 / Xcode 27 sur macOS 27, Apple Silicon).
@@ -89,3 +121,7 @@ Mac Apple M2 Max (le §10 vise un M1), compilation release, 18 décembre 2026 :
 Manifold calcule en double précision et `MeshGL64` restitue des doubles : la chaîne est en double de bout en bout dans le moteur (test `doublePrecisionRoundTrip`). La précision tombe à 32 bits uniquement à l'écriture des formats qui l'imposent : GLB (accesseurs `FLOAT`), STL, USDZ. Les identifiants de face sont stockés sur 32 bits par Manifold ; Burin les alloue entre 2³⁰ et 2³¹.
 
 Voir aussi `PROVENANCE.md` (sources des algorithmes) et `THIRD_PARTY.md` (licences).
+
+## Licence
+
+Burin est distribué sous licence Apache 2.0 : voir `LICENSE`. Les dépendances, Manifold comprise, sont elles aussi sous Apache 2.0 (détail dans `THIRD_PARTY.md`).

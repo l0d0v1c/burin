@@ -1,0 +1,93 @@
+// Scène d'atelier avec un poste de pesée.
+units m
+
+material béton     { color: #8E8C88, rough: 0.9 }
+material mur       { color: #D9D4C7, rough: 0.8 }
+material tôle      { color: #B4B8BF, metal: 0.9, rough: 0.35 }
+material bois      { color: #B88C54, rough: 0.85 }
+material carton    { color: #C49A6C, rough: 0.9 }
+material jaune     { color: #F2C230, rough: 0.6 }
+material bleu      { color: #2F5D8C, metal: 0.3, rough: 0.5 }
+material rouge     { color: #C0392B, metal: 0.2, rough: 0.4 }
+material anthracite { color: #26262B, metal: 0.6, rough: 0.4 }
+material ampoule   { color: #FFF4D6, emissive: #FFE9B0 }
+
+// Palette européenne simplifiée : planches, dés et semelles.
+fn palette() -> solid {
+    let planches = union([for i in 0..<5: box(1.2, 0.1, 0.022).move(y: (i - 2) * 0.2m, z: 0.122)])
+    let dés = union([for i in 0..<3, j in 0..<3:
+                     box(0.145, 0.1, 0.078).move(x: (i - 1) * 0.5275m, y: (j - 1) * 0.4m, z: 0.022)])
+    let semelles = union([for j in 0..<3: box(1.2, 0.1, 0.022).move(y: (j - 1) * 0.4m)])
+    union([planches, dés, semelles])
+}
+
+fn fût() -> solid {
+    union([cylinder(d: 0.58, h: 0.88),
+           torus(D: 0.58, d: 0.03).move(z: 0.28),
+           torus(D: 0.58, d: 0.03).move(z: 0.58)])
+}
+
+fn établi() -> solid {
+    let plateau = box(2, 0.8, 0.05).move(z: 0.85)
+    let pieds = union([for sx in [-1, 1], sy in [-1, 1]: box(0.06, 0.06, 0.85).move(x: sx * 0.94m, y: sy * 0.34m)])
+    let tablette = box(1.94, 0.74, 0.02).move(z: 0.15)
+    union([plateau, pieds, tablette])
+}
+
+fn étagère() -> solid {
+    let montants = union([for sx in [-1, 1], sy in [-1, 1]: box(0.05, 0.05, 2).move(x: sx * 0.875m, y: sy * 0.225m)])
+    let plateaux = union([for k in 0..<4: box(1.8, 0.5, 0.03).move(z: 0.1m + k * 0.6m)])
+    montants + plateaux
+}
+
+fn lampe() -> solid {
+    union([cylinder(d: 0.01, h: 0.95).move(z: 0.25),
+           cone(d1: 0.45, d2: 0.1, h: 0.25)])
+}
+
+assembly atelier {
+    part sol       = box(10, 8, 0.1).move(z: -0.1).paint(béton)
+    part mur_fond  = (box(10, 0.2, 3.5) - box(1.6, 0.4, 1.2).move(x: -2.5, z: 1.4).repeat(3, step: (2.5, 0, 0)))
+                         .move(y: 4.1).paint(mur)
+    part mur_côté  = box(0.2, 8, 3.5).move(x: -5.1).paint(mur)
+    part marquage  = (box(3, 3, 0.004) - box(2.8, 2.8, 0.01)).paint(jaune)
+
+    assembly poste_pesée {
+        part cadre    = box(1.6, 1.6, 0.08).paint(anthracite)
+        part plateau  = box(1.5, 1.5, 0.025).on(cadre).paint(tôle)
+        part rampe    = wedge(0.4, 1.5, 0.08).rotate(z: 180).move(x: -1).paint(anthracite)
+        part palette  = palette().on(plateau).paint(bois)
+        part cartons  = { let couche = box(0.38, 0.38, 0.3).grid(3, 3, step: (0.4, 0.4))
+                          (couche + couche.move(z: 0.3)).on(palette).paint(carton) }
+        part colonne  = cylinder(d: 0.06, h: 1.25).move(x: 1.05, y: 0.9).paint(tôle)
+        part terminal = box(0.4, 0.1, 0.28)
+                            .round(edges(all), r: 0.01)
+                            .rotate(x: -15deg)
+                            .on(colonne)
+                            .paint(anthracite)
+    }
+
+    part établi     = établi().move(x: -3, y: 3.4).paint(bois)
+    part étau       = (box(0.2, 0.12, 0.1) + box(0.04, 0.2, 0.04).move(y: -0.12, z: 0.03))
+                          .move(x: -3.6, y: 3.1, z: 0.9).paint(bleu)
+    part étagère    = étagère().move(x: 2.5, y: 3.6).paint(bleu)
+    part bacs       = box(0.4, 0.35, 0.25).repeat(4, step: (0.42, 0, 0))
+                          .move(x: 1.87, y: 3.6, z: 0.73).paint(rouge)
+    part fûts       = fût().repeat(3, step: (0.65, 0, 0)).move(x: 3.2, y: -2.6).paint(bleu)
+    part caisses    = { let c = box(0.6, 0.6, 0.6).round(edges(all), r: 0.01)
+                        union([c, c.move(x: 0.65), c.move(x: 0.3, z: 0.6)]) }
+                          .move(x: -3.8, y: -2.6).paint(bois)
+    part transpalette = union([
+                            box(1.15, 0.16, 0.08).move(x: -0.575, y: -0.19),
+                            box(1.15, 0.16, 0.08).move(x: -0.575, y: 0.19),
+                            box(0.3, 0.6, 0.4).move(x: 0.15),
+                            cylinder(d: 0.03, h: 1.0).rotate(y: 20deg).move(x: 0.25, z: 0.38)])
+                          .rotate(z: 30deg).move(x: -1.2, y: -2.6).paint(jaune)
+    part extincteur = (cylinder(d: 0.15, h: 0.5) + sphere(d: 0.15, origin: center).move(z: 0.5))
+                          .move(x: -4.85, y: 1).paint(rouge)
+    part lampes     = lampe().repeat(2, step: (3.5, 0, 0)).move(x: -2.5, z: 2.3).paint(tôle)
+    part ampoules   = sphere(d: 0.08, origin: center).repeat(2, step: (3.5, 0, 0)).move(x: -2.5, z: 2.25).paint(ampoule)
+}
+
+check clearance(atelier.poste_pesée.palette, atelier.poste_pesée.colonne) > 5cm else "la colonne gêne la palette"
+check warn bbox(atelier.poste_pesée.cartons).max.z <= 2m else "charge trop haute"

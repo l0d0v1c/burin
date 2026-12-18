@@ -154,7 +154,9 @@ public final class Solid: @unchecked Sendable {
     public var triangleCount: Int { backend.triangleCount }
     public var volume: Double { backend.volume }
     public var area: Double { backend.area }
-    public var genus: Int { backend.genus }
+    /// Number of through holes, summed over components: c − χ/2 (the
+    /// backend returns 1 − χ/2 for the whole mesh).
+    public var genus: Int { isEmpty ? 0 : backend.genus + componentCount - 1 }
     public var componentCount: Int { backend.componentCount }
     public var bbox: BBox { backend.bbox }
 

@@ -127,3 +127,10 @@ units mm
 part p = intersection([])
 ---
 error E203
+
+=== genus is summed over disjoint pieces
+units mm
+part p = union([box(10, 10, 2).hole(d: 2), box(10, 10, 2).move(x: 20)])
+---
+genus p 1
+components p 2

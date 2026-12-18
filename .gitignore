@@ -1,0 +1,25 @@
+# Build products
+.build/
+.swiftpm/
+*.xcodeproj/xcuserdata/
+DerivedData/
+
+# Local scratch and outputs
+tmp/
+*.glb
+*.stl
+*.usdz
+*.mtl
+examples/*.obj
+
+# Environment (project conventions)
+.venv/
+models/
+.hf/
+.torch/
+.cache/
+data/
+*.safetensors
+*.gguf
+*.onnx
+.DS_Store

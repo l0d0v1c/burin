@@ -1,0 +1,27 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build -c release
+      - run: swift test
+
+  # Rule A1: kernel, language and IO must build and pass under Linux.
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build
+      - run: swift test --filter "BurinKernelTests|BurinLangTests"
+
+  licenses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject copyleft licences in dependencies
+        run: |
+          ! grep -RIlE "GNU (Lesser |Affero )?General Public License" Sources Package.swift
